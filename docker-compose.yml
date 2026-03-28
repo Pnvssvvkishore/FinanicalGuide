@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  database:
+    image: mongo:latest
+    container_name: finguide_mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo_data:/data/db
+
+  backend:
+    build: ./backend
+    container_name: finguide_backend
+    ports:
+      - '5001:5001'
+    env_file:
+      - ./backend/.env
+    environment:
+      - MONGO_URI=mongodb://database:27017/finguide
+      - REDIS_URL=redis://redis:6379
+    depends_on:
+      - database
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: finguide_redis
+    ports:
+      - '6379:6379'
+
+  frontend:
+    build: ./frontend
+    container_name: finguide_frontend
+    ports:
+      - '80:80'
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:
